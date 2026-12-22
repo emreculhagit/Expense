@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head th:replace="~{fragments/layout :: head('Giriş')}"></head>
+<body>
+<main class="login-wrap">
+  <h1 class="page-title">Harcama Takip</h1>
+  <div class="notice err" th:if="${param.error}">Kullanıcı adı veya şifre hatalı</div>
+  <div class="notice ok" th:if="${param.logout}">Çıkış yaptın</div>
+  <form th:action="@{/login}" method="post">
+    <div class="mb-3">
+      <label class="form-label" for="username">Kullanıcı adı</label>
+      <input class="form-control" id="username" name="username" autocomplete="username" autofocus required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="password">Şifre</label>
+      <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn-ink w-100" type="submit">Giriş yap</button>
+  </form>
+</main>
+</body>
+</html>

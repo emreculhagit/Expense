@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head th:replace="~{fragments/layout :: head('Kategoriler')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar(true)}"></header>
+<main class="page">
+  <h1 class="page-title">Kategoriler</h1>
+  <div th:replace="~{fragments/layout :: notices}"></div>
+
+  <form th:action="@{/categories}" method="post" class="d-flex gap-2 mb-4">
+    <input class="form-control" name="name" placeholder="Yeni kategori adı" maxlength="60" required>
+    <button class="btn btn-ink px-3" type="submit">Ekle</button>
+  </form>
+
+  <ul class="ledger">
+    <li th:each="c : ${categories}" style="display:block">
+      <form th:action="@{/categories/{id}/rename(id=${c.id})}" method="post" class="d-flex gap-2 mb-2">
+        <input class="form-control" name="name" th:value="${c.name}" maxlength="60" required>
+        <button class="btn btn-line" type="submit">Kaydet</button>
+      </form>
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="meta">
+          <span th:text="${usage[c.id]}">0</span> harcama
+          <span th:unless="${c.active}"> (formda gizli)</span>
+        </span>
+        <span class="d-flex gap-3">
+          <form th:action="@{/categories/{id}/toggle(id=${c.id})}" method="post">
+            <button class="btn-text-danger" style="color:var(--ink)" type="submit" th:text="${c.active} ? 'Gizle' : 'Göster'"></button>
+          </form>
+          <form th:action="@{/categories/{id}/delete(id=${c.id})}" method="post"
+                onsubmit="return confirm('Kategori silinsin mi?')">
+            <button class="btn-text-danger" type="submit">Sil</button>
+          </form>
+        </span>
+      </div>
+    </li>
+  </ul>
+</main>
+<nav th:replace="~{fragments/layout :: bottomnav('categories')}"></nav>
+</body>
+</html>

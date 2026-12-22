@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head th:replace="~{fragments/layout :: head('Harcama ekle')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar(false)}"></header>
+<main class="page">
+  <h1 class="page-title">Harcama ekle</h1>
+  <div th:replace="~{fragments/layout :: notices}"></div>
+
+  <form th:action="@{/expenses}" th:object="${form}" method="post" novalidate>
+    <div class="mb-3">
+      <label class="form-label" for="place">Harcama yeri</label>
+      <input class="form-control" id="place" th:field="*{place}" maxlength="120" autocomplete="off" autofocus>
+      <div class="field-error" th:if="${#fields.hasErrors('place')}" th:errors="*{place}"></div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="amount">Tutar (₺)</label>
+      <input class="form-control" id="amount" th:field="*{amount}" type="number" step="0.01" min="0.01" inputmode="decimal">
+      <div class="field-error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-6">
+        <label class="form-label" for="paymentType">Ödeme tipi</label>
+        <select class="form-select" id="paymentType" th:field="*{paymentType}">
+          <option value="">Seç</option>
+          <option th:each="t : ${paymentTypes}" th:value="${t}" th:text="${t.label}"></option>
+        </select>
+        <div class="field-error" th:if="${#fields.hasErrors('paymentType')}" th:errors="*{paymentType}"></div>
+      </div>
+      <div class="col-6">
+        <label class="form-label" for="installments">Taksit sayısı</label>
+        <input class="form-control" id="installments" th:field="*{installments}" type="number" min="1" max="36" inputmode="numeric">
+        <div class="field-error" th:if="${#fields.hasErrors('installments')}" th:errors="*{installments}"></div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="categoryId">Kategori</label>
+      <select class="form-select" id="categoryId" th:field="*{categoryId}">
+        <option value="">Seç</option>
+        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+      </select>
+      <div class="field-error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></div>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label" for="date">Harcama tarihi</label>
+      <input class="form-control" id="date" th:field="*{date}" type="date">
+      <div class="field-error" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></div>
+    </div>
+
+    <button class="btn btn-ink w-100" type="submit">Harcamayı kaydet</button>
+  </form>
+</main>
+<nav th:replace="~{fragments/layout :: bottomnav('new')}"></nav>
+
+<script>
+  // Nakit secilince taksit 1'e sabitlenir
+  const type = document.getElementById('paymentType');
+  const inst = document.getElementById('installments');
+  function sync() {
+    const cash = type.value === 'NAKIT';
+    if (cash) inst.value = 1;
+    inst.disabled = false;
+    inst.readOnly = cash;
+  }
+  type.addEventListener('change', sync);
+  sync();
+</script>
+</body>
+</html>

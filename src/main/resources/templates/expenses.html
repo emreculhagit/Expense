@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head th:replace="~{fragments/layout :: head('Harcamalar')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar(true)}"></header>
+<main class="page">
+  <h1 class="page-title">Son harcamalar</h1>
+  <div th:replace="~{fragments/layout :: notices}"></div>
+
+  <p class="empty" th:if="${#lists.isEmpty(expenses)}">Henüz harcama yok. Alt menüden "Harcama ekle" ile ilkini gir.</p>
+
+  <ul class="ledger" th:unless="${#lists.isEmpty(expenses)}">
+    <li th:each="e : ${expenses}" th:classappend="'type-' + ${e.paymentType.name().toLowerCase()}">
+      <div>
+        <div class="main" th:text="${e.place}"></div>
+        <div class="meta">
+          <span th:text="${#temporals.format(e.expenseDate, 'd MMM yyyy')}"></span>,
+          <span th:text="${e.category.name}"></span>,
+          <span th:text="${e.paymentType.label}"></span>
+          <span th:if="${e.installmentCount > 1}" th:text="', ' + ${e.installmentCount} + ' taksit'"></span>
+        </div>
+        <form th:action="@{/expenses/{id}/delete(id=${e.id})}" method="post"
+              onsubmit="return confirm('Bu harcama ve tüm taksitleri silinsin mi?')">
+          <button class="btn-text-danger mt-1" type="submit">Sil</button>
+        </form>
+      </div>
+      <div class="amt" th:text="'₺ ' + ${#numbers.formatDecimal(e.totalAmount, 1, 'POINT', 2, 'COMMA')}"></div>
+    </li>
+  </ul>
+</main>
+<nav th:replace="~{fragments/layout :: bottomnav('list')}"></nav>
+</body>
+</html>

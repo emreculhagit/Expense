@@ -1,0 +1,99 @@
+:root {
+  --navy: #00468c;
+  --navy-dark: #003670;
+  --blue: #1565b7;
+  --blue-soft: #e4effa;
+  --red: #dc3630;
+  --red-dark: #bf2a25;
+  --ink: #0b2a4a;
+  --muted: #5b6f85;
+  --paper: #f3f7fb;
+  --surface: #ffffff;
+  --line: #d8e3ee;
+  --maximum: #c2185b;
+  --qnb: #7b3fb8;
+  --nakit: #1b8a5a;
+  --danger: #bf2a25;
+  --bs-body-font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-bg: var(--paper);
+  --bs-body-color: var(--ink);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--bs-body-font-family);
+  padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ust cubuk: beyaz zemin, lacivert marka, kirmizi ikinci buton */
+.topbar { position: sticky; top: 0; z-index: 15; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 1rem; padding-top: calc(0.6rem + env(safe-area-inset-top, 0px)); }
+.topbar .brand { color: var(--navy); font-weight: 700; font-size: 1.1rem; letter-spacing: -0.01em; }
+
+.page { max-width: 640px; margin: 0 auto; padding: 1rem 1rem 0; }
+.page-title { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; margin: 0.25rem 0 1rem; color: var(--navy); }
+
+/* Ay secici: yuvarlak, mavi cerceveli arama kutusu gibi */
+.month-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.9rem; }
+.month-bar input[type=month] { max-width: 12rem; text-align: center; border-radius: 999px; border: 2px solid #9fc0e6; color: var(--navy); font-weight: 600; }
+.month-bar .btn-line { border-radius: 999px; width: 42px; height: 42px; padding: 0; font-size: 1.3rem; line-height: 1; border-color: #9fc0e6; color: var(--navy); }
+
+/* Ay toplami: mavi hero alani */
+.hero { background: linear-gradient(135deg, #1a6dc2 0%, #0f58a3 100%); color: #fff; border-radius: 14px; padding: 1.25rem 1.25rem 1.1rem; margin-bottom: 1rem; }
+.hero-label { color: #cfe3f8; font-size: 0.95rem; }
+.hero-amount { font-size: clamp(2.5rem, 11vw, 3.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 0.15rem; }
+.hero-amount small { font-size: 0.45em; font-weight: 600; color: #cfe3f8; margin-right: 0.25em; }
+.hero-diff { display: inline-block; margin-top: 0.5rem; background: rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 0.15rem 0.7rem; font-size: 0.85rem; }
+
+/* Odeme tipi sutunlari */
+.type-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1.25rem; }
+.type-cell { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; padding: 0.6rem 0.75rem; }
+.type-cell .name { font-size: 0.82rem; color: var(--muted); }
+.type-cell .val { font-size: 1.1rem; font-weight: 700; color: var(--ink); }
+.type-maximum { --c: var(--maximum); }
+.type-qnb { --c: var(--qnb); }
+.type-nakit { --c: var(--nakit); }
+
+.section-title { font-size: 1.05rem; font-weight: 700; margin: 1.5rem 0 0.5rem; color: var(--navy); }
+.chart-box { position: relative; height: 220px; }
+.chart-box.tall { height: 240px; }
+
+/* Defter satirlari */
+.ledger { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.ledger li { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 0.7rem 0 0.7rem 0.7rem; border-bottom: 1px solid var(--line); border-left: 3px solid var(--c, transparent); }
+.ledger .main { font-weight: 600; }
+.ledger .meta { color: var(--muted); font-size: 0.85rem; }
+.ledger .amt { font-weight: 700; white-space: nowrap; color: var(--navy); }
+.empty { color: var(--muted); padding: 1rem 0; }
+
+/* Formlar */
+.form-label { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.25rem; color: var(--navy); }
+.form-control, .form-select { border-radius: 8px; border: 1.5px solid #b7cde5; min-height: 46px; background-color: var(--surface); }
+.form-control:focus, .form-select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(21, 101, 183, 0.2); }
+
+/* Ana buton: lacivert (Yapi Kredili Ol rengi) */
+.btn-ink { background: var(--navy); color: #fff; border-radius: 8px; min-height: 48px; font-weight: 600; border: 0; }
+.btn-ink:hover, .btn-ink:focus { background: var(--navy-dark); color: #fff; }
+/* Ikinci buton: kirmizi */
+.btn-red { background: var(--red); color: #fff; border-radius: 8px; font-weight: 600; border: 0; padding: 0.5rem 1rem; }
+.btn-red:hover, .btn-red:focus { background: var(--red-dark); color: #fff; }
+.btn-line { border: 1.5px solid #b7cde5; background: var(--surface); border-radius: 8px; color: var(--navy); font-weight: 600; }
+.btn-line:hover { background: var(--blue-soft); color: var(--navy); }
+.btn-text-danger { background: none; border: 0; color: var(--danger); padding: 0; font-size: 0.85rem; font-weight: 600; }
+.btn:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid rgba(21, 101, 183, 0.45); outline-offset: 2px; }
+
+.field-error { color: var(--danger); font-size: 0.85rem; margin-top: 0.2rem; }
+.notice { padding: 0.6rem 0.8rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.92rem; }
+.notice.ok { background: #e1f3ea; color: #17583a; }
+.notice.err { background: #fdeceb; color: var(--danger); }
+
+/* Alt menu */
+.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding: 0.35rem 0 calc(0.35rem + env(safe-area-inset-bottom, 0px)); z-index: 20; }
+.bottom-nav a, .bottom-nav button { flex: 1; text-align: center; color: var(--muted); text-decoration: none; font-size: 0.78rem; padding: 0.5rem 0; background: none; border: 0; font-family: inherit; }
+.bottom-nav a.active { color: var(--navy); font-weight: 700; box-shadow: inset 0 3px 0 var(--navy); }
+.bottom-nav form { flex: 1; display: flex; }
+
+.login-wrap { max-width: 360px; margin: 16vh auto 0; padding: 0 1rem; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head th:replace="~{fragments/layout :: head('Özet')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar(true)}"></header>
+<main class="page">
+
+  <div class="month-bar">
+    <a class="btn btn-line" th:href="@{/dashboard(ay=${prevMonth})}" aria-label="Önceki ay">&lsaquo;</a>
+    <form method="get" th:action="@{/dashboard}">
+      <input class="form-control" type="month" name="ay" th:value="${ayValue}" onchange="this.form.submit()" aria-label="Ay seç">
+    </form>
+    <a class="btn btn-line" th:href="@{/dashboard(ay=${nextMonth})}" aria-label="Sonraki ay">&rsaquo;</a>
+  </div>
+
+  <section class="hero">
+    <div class="hero-label" th:text="${monthLabel} + ' toplam harcama'"></div>
+    <div class="hero-amount"><small>₺</small><span th:text="${#numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')}"></span></div>
+    <div class="hero-diff" th:if="${diffText != null}" th:text="${diffText}"></div>
+  </section>
+
+  <section class="type-strip">
+    <div class="type-cell" th:each="e : ${typeTotals}" th:classappend="'type-' + ${e.key.name().toLowerCase()}">
+      <div class="name" th:text="${e.key.label}"></div>
+      <div class="val" th:text="'₺ ' + ${#numbers.formatDecimal(e.value, 1, 'POINT', 0, 'COMMA')}"></div>
+    </div>
+  </section>
+
+  <p class="empty" th:if="${total.signum() == 0}">Bu ay için harcama yok. Alt menüden "Harcama ekle" ile girebilirsin.</p>
+
+  <section th:if="${total.signum() > 0}">
+    <h2 class="section-title">Ödeme tipine göre</h2>
+    <div class="chart-box"><canvas id="typeChart"></canvas></div>
+
+    <h2 class="section-title">Kategoriye göre</h2>
+    <div class="chart-box tall"><canvas id="categoryChart"></canvas></div>
+    <ul class="ledger mt-2">
+      <li th:each="e : ${categoryTotals}">
+        <span class="main" th:text="${e.key}"></span>
+        <span class="amt" th:text="'₺ ' + ${#numbers.formatDecimal(e.value, 1, 'POINT', 2, 'COMMA')}"></span>
+      </li>
+    </ul>
+  </section>
+
+  <h2 class="section-title">Aylara dağılım</h2>
+  <p class="meta text-muted small mb-1">Seçili ay koyu renkte. Sonraki aylar taksitlerden gelen yükü gösterir.</p>
+  <div class="chart-box"><canvas id="trendChart"></canvas></div>
+
+  <section th:if="${!#lists.isEmpty(rows)}">
+    <h2 class="section-title" th:text="${monthLabel} + ' kalemleri'"></h2>
+    <ul class="ledger">
+      <li th:each="i : ${rows}" th:classappend="'type-' + ${i.expense.paymentType.name().toLowerCase()}">
+        <div>
+          <div class="main" th:text="${i.expense.place}"></div>
+          <div class="meta">
+            <span th:text="${i.expense.category.name}"></span>,
+            <span th:text="${i.expense.paymentType.label}"></span>
+            <span th:if="${i.expense.installmentCount > 1}"
+                  th:text="', taksit ' + ${i.installmentNo} + '/' + ${i.expense.installmentCount}"></span>
+          </div>
+        </div>
+        <div class="amt" th:text="'₺ ' + ${#numbers.formatDecimal(i.amount, 1, 'POINT', 2, 'COMMA')}"></div>
+      </li>
+    </ul>
+  </section>
+</main>
+<nav th:replace="~{fragments/layout :: bottomnav('dashboard')}"></nav>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+  const typeLabels = /*[[${typeLabels}]]*/ [];
+  const typeValues = /*[[${typeValues}]]*/ [];
+  const categoryLabels = /*[[${categoryLabels}]]*/ [];
+  const categoryValues = /*[[${categoryValues}]]*/ [];
+  const trendLabels = /*[[${trendLabels}]]*/ [];
+  const trendValues = /*[[${trendValues}]]*/ [];
+  const trendSelected = /*[[${trendSelected}]]*/ 0;
+
+  const ink = '#00468c';
+  const typeColors = ['#c2185b', '#7b3fb8', '#1b8a5a'];
+  const catColors = ['#00468c', '#1565b7', '#dc3630', '#1b8a5a', '#e08a00', '#7b3fb8', '#0e8a96', '#8a9bb0'];
+  const fmt = v => '₺ ' + Number(v).toLocaleString('tr-TR', { maximumFractionDigits: 0 });
+  Chart.defaults.font.family = '"Figtree", system-ui, sans-serif';
+
+  const typeEl = document.getElementById('typeChart');
+  if (typeEl) {
+    new Chart(typeEl, {
+      type: 'bar',
+      data: { labels: typeLabels, datasets: [{ data: typeValues, backgroundColor: typeColors, borderRadius: 4 }] },
+      options: {
+        indexAxis: 'y', maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmt(c.parsed.x) } } },
+        scales: { x: { ticks: { callback: fmt }, grid: { color: '#e3ebf3' } }, y: { grid: { display: false } } }
+      }
+    });
+  }
+
+  const catEl = document.getElementById('categoryChart');
+  if (catEl) {
+    new Chart(catEl, {
+      type: 'doughnut',
+      data: { labels: categoryLabels, datasets: [{ data: categoryValues, backgroundColor: categoryLabels.map((_, i) => catColors[i % catColors.length]), borderWidth: 2, borderColor: '#f3f7fb' }] },
+      options: {
+        maintainAspectRatio: false, cutout: '62%',
+        plugins: { legend: { position: 'right', labels: { boxWidth: 12 } }, tooltip: { callbacks: { label: c => c.label + ': ' + fmt(c.parsed) } } }
+      }
+    });
+  }
+
+  new Chart(document.getElementById('trendChart'), {
+    type: 'bar',
+    data: { labels: trendLabels, datasets: [{ data: trendValues, borderRadius: 3,
+      backgroundColor: trendValues.map((_, i) => i === trendSelected ? ink : '#b5c7da') }] },
+    options: {
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmt(c.parsed.y) } } },
+      scales: { y: { ticks: { callback: fmt }, grid: { color: '#e3ebf3' } }, x: { grid: { display: false } } }
+    }
+  });
+</script>
+</body>
+</html>
