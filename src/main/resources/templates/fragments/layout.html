@@ -23,6 +23,8 @@
     <a th:href="@{/expenses/new}" th:classappend="${active == 'new'} ? 'active'">Harcama ekle</a>
     <a th:href="@{/expenses}" th:classappend="${active == 'list'} ? 'active'">Harcamalar</a>
     <a th:href="@{/categories}" th:classappend="${active == 'categories'} ? 'active'">Kategoriler</a>
+    <a th:href="@{/stocks}" th:classappend="${active == 'stocks'} ? 'active'">Hisse</a>
+
     <form th:action="@{/logout}" method="post"><button type="submit">Çıkış</button></form>
 </nav>
 
