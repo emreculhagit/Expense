@@ -40,7 +40,22 @@ body {
 .month-bar .btn-line { border-radius: 999px; width: 42px; height: 42px; padding: 0; font-size: 1.3rem; line-height: 1; border-color: #9fc0e6; color: var(--navy); }
 
 /* Ay toplami: mavi hero alani */
-.hero { background: linear-gradient(135deg, #1a6dc2 0%, #0f58a3 100%); color: #fff; border-radius: 14px; padding: 1.25rem 1.25rem 1.1rem; margin-bottom: 1rem; }
+.hero {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(5, 40, 90, 0.88) 0%,
+            rgba(5, 40, 90, 0.60) 55%,
+            rgba(5, 40, 90, 0.25) 100%
+        ),
+        url('/images/dashboard-bg.png') center 55% / cover no-repeat;
+
+    color: #fff;
+    border-radius: 18px;
+    padding: 1.5rem 1.25rem 1.3rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 8px 24px rgba(15, 60, 110, 0.18);
+}
 .hero-label { color: #cfe3f8; font-size: 0.95rem; }
 .hero-amount { font-size: clamp(2.5rem, 11vw, 3.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 0.15rem; }
 .hero-amount small { font-size: 0.45em; font-weight: 600; color: #cfe3f8; margin-right: 0.25em; }
@@ -113,3 +128,20 @@ body {
 .stat-strip.three .val { font-size: 0.92rem; }
 .hero-diff.gain { background: var(--nakit); }
 .hero-diff.loss { background: var(--red); }
+
+
+/* Hisse sayfası arka planı */
+.stock-hero {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(3, 20, 55, 0.82),
+            rgba(3, 20, 55, 0.30)
+        ),
+        url('/images/stock-bg.png') center / cover no-repeat;
+
+    color: #fff;
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 24px rgba(0, 30, 70, 0.20);
+}
