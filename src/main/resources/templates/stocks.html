@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head th:replace="~{fragments/layout :: head('Hisse')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar(false)}"></header>
+<main class="page">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h1 class="page-title mb-0">Hisse portföyü</h1>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" th:href="@{/stocks/closed}">
+                Kapanmış Pozisyonlar
+            </a>
+            <a class="btn btn-red" th:href="@{/stocks/new}">Alım / Satım</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: notices}"></div>
+
+    <!-- En üst: eldeki hisselerde şu anki kâr/zarar -->
+
+    <!-- En üst: eldeki hisselerde şu anki kâr/zarar -->
+    <section class="hero" th:if="${pf.hasPrices()}">
+
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+
+            <!-- Sol taraf: mevcut kâr/zarar -->
+            <div style="flex:1; min-width:0;">
+                <div class="hero-label">Eldeki hisselerde şu anki durum</div>
+
+                <div class="hero-amount" th:text="${pf.unrealizedText()}"></div>
+
+                <div class="hero-diff"
+                     th:classappend="${pf.unrealized().signum() >= 0} ? 'gain' : 'loss'"
+                     th:text="${pf.unrealized().signum() >= 0 ? 'Kârdasın' : 'Zarardasın'} + ' ' + ${pf.unrealizedPctText()}">
+                </div>
+            </div>
+
+            <!-- Sağ üst: ISCTR güncel fiyatı -->
+            <div th:each="r : ${pf.rows()}"
+                 th:if="${r.position().symbol() == 'ISCTR' and r.price() != null}"
+                 style="text-align:right; flex-shrink:0; padding-top:4px;">
+
+                <div style="font-size:14px; font-weight:700; color:white;">
+                    ISCTR
+                </div>
+
+                <div style="font-size:23px; font-weight:800; color:white; white-space:nowrap;"
+                     th:text="'₺ ' + ${r.priceText()}">
+                </div>
+
+                <div style="font-size:11px; color:#e0edff;">
+                    Güncel fiyat
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <div class="notice err" th:if="${!pf.hasPrices() and pf.missing() > 0}">
+        Güncel fiyatlar şu an alınamadı. Birkaç dakika sonra sayfayı yenile.
+    </div>
+
+    <section class="stat-strip three" th:if="${!#lists.isEmpty(pf.rows())}">
+        <div class="stat-cell">
+            <div class="name">Piyasa değeri</div>
+            <div class="val" th:text="${pf.marketValueText()}"></div>
+        </div>
+        <div class="stat-cell">
+            <div class="name">Maliyet</div>
+            <div class="val" th:text="${pf.openCostText()}"></div>
+        </div>
+        <div class="stat-cell">
+            <div class="name">Gerçekleşen</div>
+            <div class="val" th:classappend="${pf.realized().signum() >= 0} ? 'pnl-pos' : 'pnl-neg'"
+                 th:text="${pf.realizedText()}"></div>
+        </div>
+    </section>
+
+    <p class="meta small text-muted" th:if="${pf.asOf() != null}">
+        Fiyatlar Borsa İstanbul'dan yaklaşık 15 dk gecikmeli, resmi olmayan kaynaklardan alınır.
+        Son güncelleme: <span th:text="${pf.asOf()}"></span>
+        <span th:if="${pf.missing() > 0}" th:text="'. ' + ${pf.missing()} + ' hissenin fiyatı alınamadı, toplama dahil değil.'"></span>
+    </p>
+
+
+    <p class="empty" th:if="${#lists.isEmpty(pf.rows())}">Henüz işlem yok. Sağ üstteki "Alım / Satım" ile ilk alışını gir.</p>
+
+    <ul class="ledger" th:unless="${#lists.isEmpty(pf.rows())}">
+        <li th:each="r : ${pf.rows()}" style="display:block">
+            <div class="d-flex justify-content-between align-items-baseline">
+                <span class="main fs-5" th:text="${r.position().symbol()}"></span>
+                <span class="amt fs-5" th:if="${r.position().quantity().signum() > 0}"
+                      th:text="'₺ ' + ${#numbers.formatDecimal(r.position().avgCost(), 1, 'POINT', 4, 'COMMA')}"></span>
+                <span class="meta" th:unless="${r.position().quantity().signum() > 0}">Pozisyon kapandı</span>
+            </div>
+            <div class="meta" th:if="${r.position().quantity().signum() > 0}">
+                <span th:text="${r.position().quantity().stripTrailingZeros().toPlainString()} + ' adet, ortalama maliyet'"></span>
+                <span th:text="', toplam ₺ ' + ${#numbers.formatDecimal(r.position().totalCost(), 1, 'POINT', 2, 'COMMA')}"></span>
+            </div>
+            <div class="meta" th:if="${r.price() != null}">
+                Güncel fiyat: <span th:text="'₺ ' + ${r.priceText()}"></span>,
+                <span th:classappend="${r.pnl().signum() >= 0} ? 'pnl-pos' : 'pnl-neg'"
+                      th:text="${r.pnlText()} + ' (' + ${r.pctText()} + ')'"></span>
+            </div>
+            <div class="meta" th:if="${r.position().quantity().signum() > 0 and r.price() == null}">Güncel fiyat alınamadı</div>
+            <div class="meta" th:if="${!#lists.isEmpty(r.position().lots())}">
+                Kalan alımlar:
+                <span th:each="l, s : ${r.position().lots()}"
+                      th:text="${l.quantity().stripTrailingZeros().toPlainString()} + ' × ' + ${#strings.replace(l.price().stripTrailingZeros().toPlainString(), '.', ',')} + (${s.last} ? '' : ' | ')"></span>
+            </div>
+            <div class="meta" th:if="${r.position().realizedPnl().signum() != 0}">
+                Gerçekleşen:
+                <span th:classappend="${r.position().realizedPnl().signum() > 0} ? 'pnl-pos' : 'pnl-neg'"
+                      th:text="'₺ ' + ${#numbers.formatDecimal(r.position().realizedPnl(), 1, 'POINT', 2, 'COMMA')}"></span>
+            </div>
+        </li>
+    </ul>
+
+    <section th:if="${!#lists.isEmpty(trades)}">
+        <h2 class="section-title">İşlem geçmişi</h2>
+        <ul class="ledger">
+            <li th:each="t : ${trades}" th:classappend="${t.side.name() == 'BUY'} ? 'type-nakit' : 'type-maximum'">
+                <div>
+                    <div class="main">
+                        <span th:text="${t.symbol}"></span>
+                        <span class="meta" th:text="${t.side.label}"></span>
+                    </div>
+                    <div class="meta">
+                        <span th:text="${t.quantity.stripTrailingZeros().toPlainString()} + ' × ' + ${#strings.replace(t.price.stripTrailingZeros().toPlainString(), '.', ',')}"></span>,
+                        <span th:text="${#temporals.format(t.tradeDate, 'd MMM yyyy')}"></span>
+                    </div>
+                    <form th:action="@{/stocks/{id}/delete(id=${t.id})}" method="post"
+                          onsubmit="return confirm('Bu işlem silinsin mi?')">
+                        <button class="btn-text-danger mt-1" type="submit">Sil</button>
+                    </form>
+                </div>
+                <div class="amt" th:text="'₺ ' + ${#numbers.formatDecimal(t.quantity.multiply(t.price), 1, 'POINT', 2, 'COMMA')}"></div>
+            </li>
+        </ul>
+    </section>
+</main>
+<nav th:replace="~{fragments/layout :: bottomnav('stocks')}"></nav>
+</body>
+</html>

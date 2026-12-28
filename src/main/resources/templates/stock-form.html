@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head th:replace="~{fragments/layout :: head('Hisse işlemi')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar(false)}"></header>
+<main class="page">
+  <h1 class="page-title">Hisse alım / satım</h1>
+  <div th:replace="~{fragments/layout :: notices}"></div>
+
+  <form th:action="@{/stocks}" th:object="${form}" method="post" novalidate>
+    <div class="row g-3 mb-3">
+      <div class="col-6">
+        <label class="form-label" for="symbol">Hisse kodu</label>
+        <input class="form-control text-uppercase" id="symbol" th:field="*{symbol}" maxlength="20"
+               autocomplete="off" autocapitalize="characters" >
+        <div class="field-error" th:if="${#fields.hasErrors('symbol')}" th:errors="*{symbol}"></div>
+      </div>
+      <div class="col-6">
+        <label class="form-label" for="side">İşlem</label>
+        <select class="form-select" id="side" th:field="*{side}">
+          <option th:each="s : ${sides}" th:value="${s}" th:text="${s.label}"></option>
+        </select>
+        <div class="field-error" th:if="${#fields.hasErrors('side')}" th:errors="*{side}"></div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-6">
+        <label class="form-label" for="quantity">Adet</label>
+        <input class="form-control" id="quantity" th:field="*{quantity}" type="number" step="any" min="0.0001" inputmode="decimal">
+        <div class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+      </div>
+      <div class="col-6">
+        <label class="form-label" for="price">Fiyat (₺)</label>
+        <input class="form-control" id="price" th:field="*{price}" type="number" step="any" min="0.0001" inputmode="decimal">
+        <div class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label" for="date">Tarih</label>
+      <input class="form-control" id="date" th:field="*{date}" type="date">
+      <div class="field-error" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></div>
+    </div>
+
+    <button class="btn btn-ink w-100" type="submit">İşlemi kaydet</button>
+    <a class="btn btn-line w-100 mt-2" th:href="@{/stocks}">Vazgeç</a>
+  </form>
+</main>
+<nav th:replace="~{fragments/layout :: bottomnav('stocks')}"></nav>
+</body>
+</html>
