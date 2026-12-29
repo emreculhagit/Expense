@@ -18,6 +18,29 @@
     <div class="hero-amount"><small>₺</small><span th:text="${#numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')}"></span></div>
     <div class="hero-diff" th:if="${diffText != null}" th:text="${diffText}"></div>
   </section>
+  
+  <section class="house-expenses">
+  <h2 class="section-title">Ev giderleri</h2>
+
+  <div class="house-expense-grid">
+    <div class="house-expense-card">
+      <span>Aidat</span>
+      <strong>₺ 5.700</strong>
+    </div>
+
+    <div class="house-expense-card">
+      <label for="fuelAmount">Yakacak</label>
+      <input type="number" id="fuelAmount" min="0" step="0.01"
+             placeholder="Tutar gir">
+    </div>
+
+    <div class="house-expense-card">
+      <label for="billAmount">Faturalar</label>
+      <input type="number" id="billAmount" min="0" step="0.01"
+             placeholder="Tutar gir">
+    </div>
+  </div>
+ </section>
 
   <section class="type-strip">
     <div class="type-cell" th:each="e : ${typeTotals}" th:classappend="'type-' + ${e.key.name().toLowerCase()}">
@@ -117,6 +140,34 @@
       scales: { y: { ticks: { callback: fmt }, grid: { color: '#e3ebf3' } }, x: { grid: { display: false } } }
     }
   });
+  
+  
+    // Ev giderlerini seçili aya göre sakla
+  const selectedMonth = /*[[${ayValue}]]*/ '';
+  const fuelInput = document.getElementById('fuelAmount');
+  const billInput = document.getElementById('billAmount');
+
+  const storageKey = 'houseExpenses_' + selectedMonth;
+
+  // Daha önce kaydedilmiş değerleri getir
+  const savedExpenses = JSON.parse(localStorage.getItem(storageKey) || '{}');
+
+  fuelInput.value = savedExpenses.fuel ?? '';
+  billInput.value = savedExpenses.bills ?? '';
+
+  // Değişiklik olduğunda otomatik kaydet
+  function saveHouseExpenses() {
+    const expenses = {
+      fuel: fuelInput.value,
+      bills: billInput.value
+    };
+
+    localStorage.setItem(storageKey, JSON.stringify(expenses));
+  }
+
+  fuelInput.addEventListener('input', saveHouseExpenses);
+  billInput.addEventListener('input', saveHouseExpenses);
+  
 </script>
 </body>
 </html>
