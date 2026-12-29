@@ -40,22 +40,49 @@ body {
 .month-bar .btn-line { border-radius: 999px; width: 42px; height: 42px; padding: 0; font-size: 1.3rem; line-height: 1; border-color: #9fc0e6; color: var(--navy); }
 
 /* Ay toplami: mavi hero alani */
-.hero {
-    background:
-        linear-gradient(
-            90deg,
-            rgba(5, 40, 90, 0.88) 0%,
-            rgba(5, 40, 90, 0.60) 55%,
-            rgba(5, 40, 90, 0.25) 100%
-        ),
-        url('/images/dashboard-bg.png') center 55% / cover no-repeat;
 
+.hero {
+    background: url('/images/dashboard-bg.png') center / cover no-repeat;
     color: #fff;
     border-radius: 18px;
-    padding: 1.5rem 1.25rem 1.3rem;
+    padding: 1.5rem 1.25rem;
     margin-bottom: 1rem;
     box-shadow: 0 8px 24px rgba(15, 60, 110, 0.18);
 }
+
+.house-expenses {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.3);
+}
+
+.house-expense-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #fff;
+    font-size: 14px;
+}
+
+.house-expense-item strong {
+    font-size: 19px;
+}
+
+.house-expense-item input {
+    width: 120px;
+    padding: 8px 10px;
+    border: 1px solid rgba(255,255,255,0.7);
+    border-radius: 7px;
+    background: #fff;
+    color: #12345a;
+    font-size: 15px;
+    font-weight: 600;
+}
+
 .hero-label { color: #cfe3f8; font-size: 0.95rem; }
 .hero-amount { font-size: clamp(2.5rem, 11vw, 3.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 0.15rem; }
 .hero-amount small { font-size: 0.45em; font-weight: 600; color: #cfe3f8; margin-right: 0.25em; }
